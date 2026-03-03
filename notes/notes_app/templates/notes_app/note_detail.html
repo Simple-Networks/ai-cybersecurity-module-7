@@ -1,0 +1,29 @@
+{% extends "notes_app/base.html" %}
+
+{% block title %}{{ note.title }} - Vulnerable Notes App{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'note_list' %}" style="color: #3498db; text-decoration: none;">← Back to My Notes</a>
+</div>
+
+<div style="margin-bottom: 1.5rem;">
+    <h2 style="margin-bottom: 0.5rem;">{{ note.title }}</h2>
+    <p style="color: #7f8c8d; font-size: 0.9rem;">
+        Created: {{ note.created_at|date:"F d, Y g:i A" }} by {{ note.user.username }}
+    </p>
+</div>
+
+<div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background-color: #fafafa; margin-bottom: 1.5rem;">
+    <div style="white-space: pre-wrap; word-wrap: break-word;">
+        {{ note.content|safe }}
+    </div>
+</div>
+
+<div style="display: flex; gap: 0.5rem;">
+    <a href="{% url 'note_edit' note.pk %}" class="btn">Edit Note</a>
+    <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">Delete Note</a>
+</div>
+
+
+{% endblock %}

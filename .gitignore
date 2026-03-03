@@ -1,0 +1,76 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+*.pyo
+*.pyd
+build/
+dist/
+wheels/
+*.egg-info
+*.egg
+
+# Virtual environments
+.venv
+venv/
+ENV/
+env/
+
+# Django-specific
+*.log
+media/
+staticfiles/
+static_root/
+
+# IDE-specific files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Environment variables and secrets
+.env
+.env.local
+.env.*.local
+*.secret
+secrets.json
+
+# Testing and coverage
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# Backup files
+*.bak
+*.backup
+
+# Compiled files
+*.pyc
+*.pyo
+*.so
+
+# Distribution / packaging
+*.manifest
+*.spec
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# pyenv
+.python-version
+
+# Celery
+celerybeat-schedule
+
+# Django migrations (optional - keep migrations in version control usually)
+# */migrations/*.py
+# !*/migrations/__init__.py
+
+# Security-sensitive files (for this vulnerable app, we keep them for educational purposes)
+# But in production, these should be ignored:
+# SECRET_KEY files
+# API keys
+# Credentials
+semgrep-results.json

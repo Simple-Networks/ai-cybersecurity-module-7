@@ -1,0 +1,73 @@
+{% extends "notes_app/base.html" %}
+
+{% block title %}Search Notes - Vulnerable Notes App{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'note_list' %}" style="color: #3498db; text-decoration: none;">← Back to My Notes</a>
+</div>
+
+<h2></h2>Search Notes</h2>
+
+<form method="get" style="margin-bottom: 2rem;">
+    <div style="display: flex; gap: 0.5rem;">
+        <input
+            type="text"
+            name="q"
+            value="{{ query }}"
+            placeholder="Search by title..."
+            style="flex: 1; padding: 0.75rem; border: 1px solid #ddd; border-radius: 4px; font-size: 1rem;"
+        >
+        <button type="submit" class="btn">Search</button>
+    </div>
+</form>
+
+{% if error_message %}
+    <div style="padding: 1rem; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; margin-bottom: 1.5rem;">
+        <p style="margin: 0; color: #721c24;">
+            <strong>Error:</strong> {{ error_message }}
+        </p>
+    </div>
+{% endif %}
+
+{% if query %}
+    <h3 style="margin-bottom: 1rem;">Search Results for "{{ query }}"</h3>
+
+    {% if notes %}
+        <div style="display: grid; gap: 1rem;">
+            {% for note in notes %}
+                <div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background-color: #fafafa;">
+                    <h3 style="margin-bottom: 0.5rem;">
+                        <a href="{% url 'note_detail' note.pk %}" style="color: #2c3e50; text-decoration: none;">
+                            {{ note.title }}
+                        </a>
+                    </h3>
+                    <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 1rem;">
+                        Created: {{ note.created_at|date:"F d, Y g:i A" }}
+                    </p>
+                    <div style="color: #555; margin-bottom: 1rem;">
+                        {% if note.content|length > 150 %}
+                            {{ note.content|slice:":150" }}...
+                        {% else %}
+                            {{ note.content }}
+                        {% endif %}
+                    </div>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{% url 'note_detail' note.pk %}" class="btn btn-secondary">View</a>
+                        <a href="{% url 'note_edit' note.pk %}" class="btn">Edit</a>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <p style="text-align: center; padding: 2rem; color: #7f8c8d;">
+            No notes found matching your search query.
+        </p>
+    {% endif %}
+{% else %}
+    <div style="text-align: center; padding: 2rem; color: #7f8c8d;">
+        <p>Enter a search term above to find notes.</p>
+    </div>
+{% endif %}
+
+{% endblock %}

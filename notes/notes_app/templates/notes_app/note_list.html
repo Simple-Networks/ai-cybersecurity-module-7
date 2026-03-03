@@ -1,0 +1,44 @@
+{% extends "notes_app/base.html" %}
+
+{% block title %}My Notes - Vulnerable Notes App{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>My Notes</h2>
+    <a href="{% url 'note_create' %}" class="btn">Create New Note</a>
+</div>
+
+{% if notes %}
+    <div style="display: grid; gap: 1rem;">
+        {% for note in notes %}
+            <div style="border: 1px solid #ddd; padding: 1.5rem; border-radius: 8px; background-color: #fafafa;">
+                <h3 style="margin-bottom: 0.5rem;">
+                    <a href="{% url 'note_detail' note.pk %}" style="color: #2c3e50; text-decoration: none;">
+                        {{ note.title }}
+                    </a>
+                </h3>
+                <p style="color: #7f8c8d; font-size: 0.9rem; margin-bottom: 1rem;">
+                    Created: {{ note.created_at|date:"F d, Y g:i A" }}
+                </p>
+                <div style="color: #555; margin-bottom: 1rem;">
+                    {% if note.content|length > 150 %}
+                        {{ note.content|slice:":150" }}...
+                    {% else %}
+                        {{ note.content }}
+                    {% endif %}
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{% url 'note_detail' note.pk %}" class="btn btn-secondary">View</a>
+                    <a href="{% url 'note_edit' note.pk %}" class="btn">Edit</a>
+                    <a href="{% url 'note_delete' note.pk %}" class="btn btn-danger">Delete</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div style="text-align: center; padding: 3rem; color: #7f8c8d;">
+        <p style="font-size: 1.2rem; margin-bottom: 1rem;">You don't have any notes yet.</p>
+        <p></p>Click the "Create New Note" button to get started!</p>
+    </div>
+{% endif %}
+{% endblock %}

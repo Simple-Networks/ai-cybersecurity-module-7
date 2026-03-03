@@ -1,0 +1,38 @@
+{% extends "notes_app/base.html" %}
+
+{% block title %}JWT Token Generator - Vulnerable Notes App{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+    <a href="{% url 'note_list' %}" style="color: #3498db; text-decoration: none;">← Back to My Notes</a>
+</div>
+
+<h2></h2>JWT Token Generator</h2>
+
+
+<div style="background-color: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+    <h3 style="margin-top: 0;">Your JWT Token</h3>
+    <div style="background-color: white; padding: 1rem; border: 1px solid #ddd; border-radius: 4px; word-wrap: break-word; font-family: monospace; font-size: 0.85rem; margin-bottom: 1rem;">
+        {{ token }}
+    </div>
+    <button onclick="copyToken()" class="btn" style="margin-right: 0.5rem;">Copy Token</button>
+    <small style="color: #7f8c8d;">This token is valid for 24 hours.</small>
+</div>
+
+<div style="background-color: #f8f9fa; padding: 1.5rem; border-radius: 8px; margin-bottom: 1.5rem;">
+    <h3 style="margin-top: 0;">Token Payload</h3>
+    <pre style="background-color: white; padding: 1rem; border: 1px solid #ddd; border-radius: 4px; overflow-x: auto; margin: 0;">{{ payload }}</pre>
+</div>
+
+<script>
+function copyToken() {
+    const token = "{{ token }}";
+    navigator.clipboard.writeText(token).then(function() {
+        alert('Token copied to clipboard!');
+    }, function(err) {
+        console.error('Could not copy token: ', err);
+    });
+}
+</script>
+
+{% endblock %}

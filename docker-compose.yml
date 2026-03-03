@@ -1,0 +1,10 @@
+services:
+  app-mod7:
+    build: .
+    container_name: django-notes-app
+    ports:
+      - "8000:8000"
+    volumes:
+      # Mount the notes directory to persist the database
+      - ./notes:/app/notes
+    command: python manage.py runserver 0.0.0.0:8000

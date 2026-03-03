@@ -1,0 +1,48 @@
+{% extends "notes_app/base.html" %}
+
+{% block title %}Welcome - Vulnerable Notes App{% endblock %}
+
+{% block content %}
+<div style="text-align: center; padding: 2rem 0;">
+    <h1 style="font-size: 2.5rem; margin-bottom: 1rem; color: #2c3e50;">
+        Welcome to the Vulnerable Notes App
+    </h1>
+    <p style="font-size: 1.2rem; color: #7f8c8d; margin-bottom: 2rem;">
+        A deliberately insecure application for learning web security concepts
+    </p>
+</div>
+
+<div style="padding: 1.5rem; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 8px; margin-bottom: 2rem;">
+    <h3 style="margin-top: 0; color: #721c24;">
+        ⚠️ Security Warning
+    </h3>
+    <p style="color: #721c24; margin-bottom: 0;">
+        This application contains <strong>intentional security vulnerabilities</strong> for educational purposes only.
+        It demonstrates common web application security flaws including XSS, SQL Injection, IDOR, and more.
+        <strong>DO NOT deploy this application to production or any public-facing environment!</strong>
+    </p>
+</div>
+
+<div style="text-align: center; margin: 3rem 0;">
+    <h2 style="margin-bottom: 1.5rem; color: #2c3e50;">Get Started</h2>
+    <div style="display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap;">
+        <a href="{% url 'register' %}" class="btn" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+            Create Account
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-secondary" style="font-size: 1.1rem; padding: 0.75rem 2rem;">
+            Login
+        </a>
+    </div>
+</div>
+
+<div style="text-align: center; margin-top: 3rem; padding: 2rem; background-color: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px;">
+    <h3 style="margin-top: 0; color: #856404;">
+        💡 Educational Use Only
+    </h3>
+    <p style="color: #856404; margin-bottom: 0; font-size: 1rem;">
+        This application is for learning purposes only. The vulnerabilities demonstrated here are based on the
+        <a href="https://owasp.org/www-project-top-ten/" target="_blank" style="color: #856404; text-decoration: underline;">OWASP Top 10</a>
+        and are intentionally left unfixed to serve as teaching examples. Always follow secure coding practices in production applications!
+    </p>
+</div>
+{% endblock %}
