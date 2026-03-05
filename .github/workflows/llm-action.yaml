@@ -2,10 +2,10 @@ name: Semgrep Check
 on:
   pull_request:
     branches:
-      - main
+      - '**'
   push:
     branches:
-      - main
+      - '**'
   # Workflow dispatch allows the action to be run manually
   workflow_dispatch:
 

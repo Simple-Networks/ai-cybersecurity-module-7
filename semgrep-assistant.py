@@ -9,6 +9,8 @@ from google import genai
 # Configuration
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 PR_NUMBER = os.getenv("PR_NUMBER")
+if PR_NUMBER == "null" or not PR_NUMBER:
+    PR_NUMBER = None
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY") # Format: owner/repo
 
