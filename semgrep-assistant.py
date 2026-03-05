@@ -16,6 +16,19 @@ def get_suggested_fix(check_id, message, file_path, code_content, line_no):
     # Send it to the model and return the response to be added as a PR comment
     # You don't have to use all of the provided parameters
     prompt = f"""
+    You are a helpful assistant that analyzes code vulnerabilities and suggests fixes.
+    
+    Semgrep Check ID: {check_id}
+    Message: {message}
+    File Path: {file_path}
+    Line Number: {line_no}
+    
+    Here is the code context:
+    ```python
+    {code_content}
+    ```
+    
+    Please analyze the vulnerability and provide a suggested fix.
     """
 
 
