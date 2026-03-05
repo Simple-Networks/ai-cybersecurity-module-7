@@ -76,18 +76,35 @@ def process_semgrep_json(json_file):
         data = json.load(f)
 
     results = data.get("results", [])
-
-    if not results:
+    errors = data.get("errors", [])
+    
+    # Summary Statistics
+    total_findings = len(results)
+    total_errors = len(errors)
+    
+    summary_body = f"## 🛡️ Semgrep Scan Results\n" \
+                   f"- **Total Findings**: {total_findings}\n" \
+                   f"- **Scan Errors**: {total_errors}\n"
+    
+    if total_findings == 0:
+        summary_body += "\n✅ No vulnerabilities found by Semgrep."
+        if PR_NUMBER:
+            post_pr_comment(summary_body)
         print("No findings found in Semgrep JSON.")
         return
 
-    print(f"Found {len(results)} issues. Processing with AI...\n")
+    # Post initial summary comment
+    if PR_NUMBER:
+        post_pr_comment(summary_body)
+
+    print(f"Found {total_findings} issues. Processing with AI...\n")
 
     for idx, result in enumerate(results):
         check_id = result.get("check_id")
         path = result.get("path")
         line = result.get("start", {}).get("line")
         message = result.get("extra", {}).get("message")
+        severity = result.get("extra", {}).get("severity", "UNKNOWN")
 
         print(f"--- Processing Issue {idx + 1}: {check_id} ---")
         print(f"Location: {path} at line {line}")
@@ -101,12 +118,18 @@ def process_semgrep_json(json_file):
 
         fix_suggestion = get_suggested_fix(check_id, message, path, code_content, line)
         reference = (
-            f"### Semgrep Reference\n**Path**: `{path}`\n**Line**: {line}\n**Message**: {message}"
+            f"### Find Alert {idx + 1}: `{check_id}`\n"
+            f"- **Severity**: `{severity}`\n"
+            f"- **Path**: `{path}`\n"
+            f"- **Line**: {line}\n"
+            f"- **Message**: {message}"
         )
-        comment = f"{reference}\n\n{fix_suggestion}"
-        print("\nAI Suggested Fix:")
+        comment = f"{reference}\n\n#### 🤖 AI Suggested Fix:\n{fix_suggestion}"
+        
+        print(f"\nAI Suggested Fix for {check_id}:")
         print(fix_suggestion)
         print("-" * 50)
+        
         if PR_NUMBER:
             post_pr_comment(comment)
         else:

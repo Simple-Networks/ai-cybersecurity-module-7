@@ -1,10 +1,14 @@
-name: Senmgrep Check
+name: Semgrep Check
 on:
   pull_request:
-      branches:
-        - main
-  # Workflow dispath allows the action to be run manually
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  # Workflow dispatch allows the action to be run manually
   workflow_dispatch:
+
 permissions:
   contents: read
   issues: write
@@ -14,37 +18,33 @@ jobs:
   check_and_comment:
     runs-on: ubuntu-latest
     steps:
-      # https://github.com/actions/checkout
       - name: Checkout Code
-        uses: actions/checkout@v6
+        uses: actions/checkout@v4
 
-      # https://github.com/actions/setup-python
       - name: Setup Python
-        uses: actions/setup-python@v6
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       
       - name: Install Semgrep
         run: |
-          pip install semgrep
+          python3 -m pip install semgrep
 
       - name: Run Semgrep
-        # We add the continue-on-error: true so the build doesn't fail immediately if issues are found,
-        # allowing the AI script to run.
         run: |
-          semgrep scan --config=./semgrep-rules ./notes --json-output=./semgrep-results.json
+          python3 -m semgrep scan --config=./semgrep-rules ./notes --json-output=./semgrep-results.json
         continue-on-error: true
       
-      - name: Install Dependencies for semgrep-assistant.py
+      - name: Install Dependencies
         run: |
-          pip install -r ./semgrep-assistant-requirements.txt
+          python3 -m pip install -r ./semgrep-assistant-requirements.txt
 
       - name: Analyze with AI and Comment
         env:
-          # Pass API keys your values in this way
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # We extract the PR number from the event context
           PR_NUMBER: ${{ github.event.pull_request.number }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
-          python semgrep-assistant.py semgrep-results.json
+          python3 semgrep-assistant.py semgrep-results.json
+
