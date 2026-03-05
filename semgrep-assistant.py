@@ -4,17 +4,21 @@ import os
 import sys
 
 import requests
+from google import genai
 
 # Configuration
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 PR_NUMBER = os.getenv("PR_NUMBER")
-
+GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
+GITHUB_REPOSITORY = os.getenv("GITHUB_REPOSITORY") # Format: owner/repo
 
 def get_suggested_fix(check_id, message, file_path, code_content, line_no):
-    # TODO 
-    # Complete a prompt that analyzes the semgrep vunerability and provides a fix
-    # Send it to the model and return the response to be added as a PR comment
-    # You don't have to use all of the provided parameters
+    """Analyzes the semgrep vulnerability and provides a fix using Gemini."""
+    if not GEMINI_API_KEY:
+        return "GEMINI_API_KEY not set. Cannot provide fix suggestion."
+
+    client = genai.Client(api_key=GEMINI_API_KEY)
+    
     prompt = f"""
     You are a helpful assistant that analyzes code vulnerabilities and suggests fixes.
     
@@ -23,23 +27,32 @@ def get_suggested_fix(check_id, message, file_path, code_content, line_no):
     File Path: {file_path}
     Line Number: {line_no}
     
-    Here is the code context:
-    ```python
+    Here is the code context from the file:
+    ```
     {code_content}
     ```
     
-    Please analyze the vulnerability and provide a suggested fix.
+    Please analyze the vulnerability and provide a concise suggested fix in markdown format. 
+    Explain why the fix is necessary and show the corrected code.
     """
+    
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.0-flash",
+            contents=prompt
+        )
+        return response.text
+    except Exception as e:
+        return f"Error calling Gemini API: {e}"
 
 
 def post_pr_comment(body):
     """Posts a comment to the GitHub PR."""
-    # https://docs.github.com/en/rest/issues/comments?apiVersion=2022-11-28
-    # Update the owner and repo value to yours
-    owner = ""
-    repo = ""
+    if not GITHUB_REPOSITORY or not PR_NUMBER:
+        print("Missing GITHUB_REPOSITORY or PR_NUMBER. Cannot post comment.")
+        return
 
-    url = f"https://api.github.com/repos/{owner}/{repo}/issues/{PR_NUMBER}/comments"
+    url = f"https://api.github.com/repos/{GITHUB_REPOSITORY}/issues/{PR_NUMBER}/comments"
     
     print(f"Posting comment to: {url}")
     headers = {
@@ -48,7 +61,10 @@ def post_pr_comment(body):
     }
     data = {"body": body}
     r = requests.post(url, headers=headers, json=data)
-    print(r.text)
+    if r.status_code != 201:
+        print(f"Error posting comment: {r.status_code} - {r.text}")
+    else:
+        print("Comment posted successfully.")
 
 
 def process_semgrep_json(json_file):
@@ -85,7 +101,7 @@ def process_semgrep_json(json_file):
 
         fix_suggestion = get_suggested_fix(check_id, message, path, code_content, line)
         reference = (
-            f"### Semgrep Reference\nPath:{path} \nLine: {line} \nMessage:{message}"
+            f"### Semgrep Reference\n**Path**: `{path}`\n**Line**: {line}\n**Message**: {message}"
         )
         comment = f"{reference}\n\n{fix_suggestion}"
         print("\nAI Suggested Fix:")

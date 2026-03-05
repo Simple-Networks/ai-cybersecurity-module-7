@@ -42,7 +42,7 @@ jobs:
       - name: Analyze with AI and Comment
         env:
           # Pass API keys your values in this way
-          # GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # We extract the PR number from the event context
           PR_NUMBER: ${{ github.event.pull_request.number }}
