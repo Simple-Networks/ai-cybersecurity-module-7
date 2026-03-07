@@ -9,6 +9,8 @@ import requests
 GITHUB_TOKEN = os.getenv("GITHUB_TOKEN")
 PR_NUMBER = os.getenv("PR_NUMBER")
 
+from google import genai
+client = genai.Client()
 
 def get_suggested_fix(check_id, message, file_path, code_content, line_no):
     # TODO 
@@ -16,7 +18,28 @@ def get_suggested_fix(check_id, message, file_path, code_content, line_no):
     # Send it to the model and return the response to be added as a PR comment
     # You don't have to use all of the provided parameters
     prompt = f"""
+    You are a security expert. I have a Semgrep finding in my code.
+
+    Rule ID: {check_id}
+    Issue: {message}
+    File Path: {file_path}
+    Line Number: {line_no}
+
+    Here is the source code of the file:
+    ---
+    {code_content}
+    ---
+
+    Please provide:
+    1. A brief explanation of why this is dangerous.
+    2. A fixed code snippet to replace the vulnerable code.
     """
+
+    response = client.models.generate_content(
+        model="gemini-3-flash-preview", contents=prompt
+    )
+
+    return response.text
 
 
 def post_pr_comment(body):
